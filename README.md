@@ -1,10 +1,10 @@
 # Cubify · 室内 3D 检测对比
 
-**[查看离线交互报告](runs/final_comparison.html)**　·　100 帧　·　25 个场地　·　5 组预测　·　16 类标注
+**[打开交互式对比页面](https://2549486373.github.io/Cubify/)**　·　[下载离线 HTML](https://github.com/2549486373/Cubify/raw/refs/heads/main/runs/final_comparison.html)
 
-从 GitHub 下载 `final_comparison.html` 后用浏览器打开。图片、框和统计数据都在这个文件中，约 25 MB，无需安装 Python 或下载模型。
+在同一批 100 帧室内图上对比 5 组 CuTR 预测，涵盖 25 个场地、16 类标注。可直接在线浏览，也可以下载约 25 MB 的 HTML 离线打开。无需安装 Python 或下载模型。
 
-![同一帧的 3D 标注及五组 CuTR 预测，青色框与标注匹配，黄色虚线为标注](docs/preview.jpg)
+[![同一帧的 3D 标注及五组 CuTR 预测，青色框与标注匹配，黄色虚线为标注](docs/preview.jpg)](https://2549486373.github.io/Cubify/)
 
 用方向键切换画面，点击图片放大。选择「双图对比」可任意搭配两组配置。「实验汇总」会按当前阈值更新召回率、各类别结果和逐帧 CSV。
 
