@@ -1,0 +1,281 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuTR · Final Comparison | ARKitScenes</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#151d28;--line:#2a3644;--text:#eef4fb;--muted:#a4b4c8;--mint:#5ce5c5;--gold:#ffd066;--blue:#95bfff;--violet:#c1adff}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);margin:0;font:14px/1.5 "Segoe UI","Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1750px;margin:auto;padding:0 2.2vw 18px}button,select,input{font:inherit;color:inherit;accent-color:var(--mint);cursor:pointer}button,select{border:1px solid #344152;padding:6px 11px;border-radius:7px;background:#192431;min-height:34px}button:hover,select:hover{border-color:#8badc4}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:2px}button:disabled{opacity:.45;cursor:default}a,output{color:var(--mint)}[hidden]{display:none!important}small,footer,.dim{color:var(--muted)}a{text-decoration:none}small{font-size:12px}h1,h2,p{margin:0}h1{font-size:20px;font-weight:650;letter-spacing:-.4px}h2{font-size:20px;margin:8px 0}.flex,header,nav,.filters,.toolbar,.panelhead,label,.switch,.meta{display:flex;align-items:center;gap:10px}header,nav,.toolbar,.panelhead,.meta{justify-content:space-between}header,nav,.toolbar,.filters,.meta{flex-wrap:wrap}header{padding:13px 0;border-bottom:1px solid var(--line)}.brand{gap:13px}.brand small{border-left:1px solid #455467;padding-left:13px;letter-spacing:.6px}svg{flex-shrink:0}.switch{gap:2px;padding:3px;border-radius:9px;background:#101822;border:1px solid var(--line)}.switch button{min-height:28px;padding:4px 13px;background:transparent;border:0;color:var(--muted);font-weight:600}.switch button[aria-pressed=true]{color:#0f2526;background:var(--mint)}
+nav{margin:12px 0 9px;gap:10px}.filters{gap:14px}.filters label,label{gap:6px;white-space:nowrap}input[type=checkbox]{height:15px;width:15px;margin:0}input[type=range]{width:108px}output{width:32px;text-align:right;font-weight:600}#pick{max-width:185px}#prev,#next{font-size:18px;line-height:1}#meter{height:3px;background:#1e2b3a;overflow:hidden;border-radius:3px}#bar{height:100%;background:var(--mint)}.toolbar{padding:9px 0;color:#c3cedd;font-size:13px}.toolbar label{gap:6px}.toolbar select{font-size:13px;min-height:29px;padding:3px 8px}.gold{color:var(--gold)}.mint{color:var(--mint)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#grid.duo{grid-template-columns:repeat(2,minmax(0,1fr))}article{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}.panelhead{height:42px;padding:0 12px;gap:5px;flex-wrap:nowrap}.panelhead b{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.25}.panelhead b:before{content:'';width:4px;height:15px;background:var(--c);border-radius:6px;flex-shrink:0}.panelhead select{max-width:64%;font-size:13px;padding:4px}.stat{font-size:12px;color:#b6c6d9;white-space:nowrap}.stat strong{color:var(--mint);font-weight:600}.canvas{display:block;width:100%;height:clamp(220px,calc((100dvh - 345px)/2),530px);background:#080d13;object-fit:contain;cursor:zoom-in}.duo .canvas{height:clamp(350px,calc(100dvh - 280px),950px)}.canvas:fullscreen{height:100dvh;object-fit:contain;cursor:zoom-out}.info{display:flex;gap:12px;align-items:center;padding:6px 12px;font-size:12px;min-height:30px;color:var(--muted);white-space:nowrap}.info span:last-child{margin-left:auto}.meta{margin:10px 0 2px;font-size:12px;color:#aebed2}footer{font-size:12px;margin-top:12px;line-height:1.7}details{margin-top:9px}summary{cursor:pointer;color:var(--text);width:fit-content}details p{margin:8px 0;max-width:1000px}.tableWrap{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right}th,td{border-bottom:1px solid var(--line);padding:14px 16px}th{color:var(--muted);background:#182330;font-size:13px;font-weight:500}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:none}td:first-child{font-weight:600}#stats{margin-top:24px}#stats .rowtop{justify-content:space-between;flex-wrap:wrap}.track{display:inline-block;background:#273643;width:clamp(50px,9vw,170px);height:7px;border-radius:6px;text-align:left;overflow:hidden;margin-right:14px}.track i{display:block;height:100%;border-radius:6px}.rate{display:inline-block;min-width:55px}.best{color:var(--mint);font-weight:650}.explain{padding:17px 20px;border-radius:10px;background:#132329;color:#bfe6de;line-height:1.8;margin:16px 0}.sm{font-size:12px}#examples{display:flex;gap:12px;flex-wrap:wrap;padding:10px 0}#examples button{text-align:left;padding:10px 14px}.preview{display:flex;gap:6px;overflow:auto;padding:10px 1px 6px;scrollbar-width:thin;scrollbar-color:#354454 transparent}.preview button{position:relative;background:#0b121b;flex:0 0 76px;border-radius:6px;padding:0;height:51px;overflow:hidden;opacity:.7}.preview button.selected,.preview button:hover{border:2px solid var(--mint);opacity:1}.preview img{height:100%;width:100%;object-fit:cover}.preview span{position:absolute;bottom:0;left:0;padding:1px 4px;color:white;background:#07131dc9;font:11px monospace}
+@media(max-width:1200px){.panelhead b{font-size:12px}.panelhead{padding:0 8px}.stat{font-size:11px}.info{font-size:11px;gap:8px;padding:5px 8px}.brand small{display:none}}
+@media(max-width:1020px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}.canvas,.duo .canvas{height:40vw}.filters{gap:10px}.toolbar{font-size:12px}.panelhead b{font-size:13px}}
+@media(max-width:720px){#grid,#grid.duo{grid-template-columns:minmax(0,1fr)}.canvas,.duo .canvas{height:min(85vw,62vh)}main{padding:0 12px 14px}nav .flex{flex-wrap:wrap}.panelhead b{font-size:13px}.filters{font-size:12px}.stat{font-size:11px}.toolbar .flex{flex-wrap:wrap}.brand{gap:7px}h1{font-size:18px}.switch button{padding:4px 9px}input[type=range]{width:88px}.panelhead{height:44px}th,td{padding:10px}.info{font-size:11px}.panelhead select{max-width:55%}.meta{gap:4px}}
+</style>
+<main>
+<header><div class="flex brand"><svg width="30" height="32" viewBox="0 0 32 34" fill="none" stroke="#5ce5c5" stroke-width="1.8" stroke-linejoin="round"><path d="M16 2 30 9.4v15L16 32 2 24.4v-15Z M2 9.4 16 17l14-7.6M16 17v15"/><path d="M16 2v14L2 24.4M16 16l14 8.4" stroke-dasharray="3 3" opacity=".5"/></svg><h1>CuTR <span class="dim">/</span> Final Comparison</h1><small>ARKITSCENES　·　25 个场地　/　100 帧</small></div>
+<div class="switch" aria-label="视图"><button id="all">五组同屏</button><button id="two">双图对比</button><button id="report">实验汇总</button></div></header>
+<nav><div class="flex" id="browse"><button id="prev" aria-label="上一帧">←</button><select id="pick" aria-label="选择帧"></select><button id="next" aria-label="下一帧">→</button><small id="idx"></small></div><div id="reportTitle" hidden><h2>全组结果</h2><span class="dim">相同的 100 帧 · 250 个逐帧标注框</span></div>
+<div class="filters"><label>分数 ≥ <output id="score">0.50</output><input id="thr" type="range" min="0" max="1" step=".01" value=".5"></label><label>3D IoU &gt; <select id="iou"><option value="b">0.50</option><option value="a">0.25</option></select></label><button id="reset">重置</button></div></nav>
+<section id="viewer">
+<div id="meter"><div id="bar"></div></div>
+<div class="toolbar">
+<div class="filters"><label class="gold"><input type="checkbox" id="gt">叠加标注</label><label class="mint"><input type="checkbox" id="hit" checked>匹配框</label><label><input type="checkbox" id="other" checked>其他预测框</label><label title="类别来自 ARKitScenes 标注，CuTR 不预测物体类别"><input type="checkbox" id="categories" checked>显示类别（GT）</label><label><input type="checkbox" id="scores">显示分数</label></div>
+<div class="flex"><label>投影<select id="proj"><option value="apple">统一用苹果内参</option><option value="input">各组输入内参</option></select></label><button class="sm" id="diff">下一处差异 ↓</button></div>
+</div>
+<div id="grid"></div>
+<div class="meta"><span id="frameInfo"></span><span id="tip">点击画面放大　·　← → 切换帧　·　G 叠加标注</span></div>
+<div class="preview" id="strip" aria-label="缩略图"></div>
+</section>
+<section id="stats" hidden>
+<div class="flex rowtop"><div><h2>3D 标注框召回率</h2><p class="dim">分数阈值作用于全部五组。表中两列分别采用 0.25 和 0.50 的 3D IoU 阈值。</p></div><button id="csv">导出逐帧 CSV ↓</button></div>
+<div class="tableWrap"><table><thead><tr><th>配置</th><th>预测数</th><th>匹配 @25</th><th>Recall @25</th><th>匹配 @50</th><th>Recall @50</th></tr></thead><tbody id="table"></tbody></table></div>
+<div class="explain" id="summary"></div>
+<h2>按标注类别查看召回率</h2>
+<p class="dim" id="categoryNote"></p>
+<div class="tableWrap"><table><thead><tr><th>类别</th><th>标注数</th><th>Original</th><th>ARKit</th><th>ARKit + Depth</th><th>GeoCalib</th><th>GeoCalib + Depth</th></tr></thead><tbody id="byCategory"></tbody></table></div>
+<h2>逐帧查看差异</h2><div id="examples"></div>
+<h2>输入与评估</h2><p class="dim" id="method"></p>
+</section>
+<footer><details id="notes"><summary>实验说明与数据来源</summary>
+<p id="recipe"></p>
+<p>类别来自 ARKitScenes 人工标注。青色框的 GT 标签表示它匹配的标注类别。CuTR 只预测框和分数，未匹配的预测框不显示类别。同一帧内同类物体用序号区分。</p>
+<p>相同的 25 个场地，每个场地 4 帧。按拍摄时间分段，优先选择画内标注中心较多的帧。共用按 90° 整数倍转正的 RGB，长边 1024 px。苹果组使用随帧内参和轨迹插值的重力方向。GeoCalib 从单张转正的图估计焦距和重力方向，主点固定在图像中心。视图中的焦距以输入图像的像素为单位。</p>
+<p>标注来自 ARKitScenes 场景级 3D 框。保留中心深度在 0.4 至 6 米之间、中心投影落在图像中央 98% 宽高范围内的框。跨帧重复计数，没有逐帧确认遮挡。匹配按分数降序，将每个候选框与重合度最大的标注框做类别无关的一对一匹配，每帧最多 100 个候选。浅灰色预测框可能对应没有标注的物体。这里展示的是所选标注的召回率，无法据此计算完整的误检率。</p>
+<p>投影选项只影响显示。黄色虚线始终按苹果内参绘制。每个框的匹配由相机坐标系下的 3D IoU 决定。</p>
+<a href="https://github.com/apple/ARKitScenes/blob/main/DATA.md">Apple ARKitScenes</a>　·　<a href="https://github.com/apple/ml-cubifyanything">CuTR</a>　·　<a href="https://github.com/cvg/GeoCalib">GeoCalib</a></details></footer>
+</main>
+<script>
+'use strict';
+const {rows,config,totals}=__PAYLOAD__;
+const $=s=>document.getElementById(s);
+const names=['Original','Original + ARKit','Original + ARKit + Depth','Original + GeoCalib','Original + GeoCalib + Depth','Ground Truth'];
+const colors=['#c3cfde','#95bfff','#95bfff','#c1adff','#c1adff','#ffd066'];
+const cameraIndex=[0,1,1,2,2,1],pair=[1,3],img=new Image();
+const depthType=[null,null,config.depth==='large'?'DA Large':'LiDAR',null,config.depth==='lidar'?'LiDAR':'DA Large'];
+const tot=rows.reduce((n,r)=>n+r.gt.length,0),ids=[0,1,2,3,4];
+let mode='all',index=Math.max(0,rows.findIndex(x=>x.id===location.hash.slice(1))),panels=[],current=null;
+const f1=x=>x.toFixed(1),pct=x=>f1(100*x/tot)+'%',thr=()=>+$('thr').value,criterion=()=>$('iou').value;
+const recipe='Original 使用 CuTR RGB、'+(config.original==='apple'?'苹果逐帧内参':'默认 26 mm 等效焦距和居中主点')+'，假设相机水平。ARKit 和 GeoCalib 同时替换内参与倾角。两组 + Depth 都使用 CuTR RGB-D，'+(config.depth==='lidar'?'共用与 RGB 时间戳一致的 Apple LiDAR 实测深度。':config.depth==='split'?'ARKit 组使用 Apple LiDAR 实测深度，GeoCalib 组使用 Depth Anything V2 Metric Indoor Large。':'使用 Depth Anything V2 Metric Indoor Large。')+'深度输入长边为 256 px。';
+$('recipe').textContent=recipe;
+$('method').textContent=recipe+' 这里统计 250 个逐帧场景标注的匹配情况。数据集没有逐帧标出所有可见物体，未匹配的预测不能全部视为误检。';
+const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function counts(g,t=thr()){
+ const n=g.s.reduce((s,x)=>s+(x>=t),0);
+ return [n,...['a','b'].map(k=>g[k].reduce((s,j)=>s+(g.s[j]>=t),0))];
+}
+function metrics(t=thr()){
+ return ids.map(i=>rows.reduce((v,r)=>{let c=counts(r.pred[i],t);return v.map((n,j)=>n+c[j])},[0,0,0]));
+}
+if(metrics(.5).some((v,i)=>v.some((n,j)=>n!==totals[i][j])))throw Error('Totals differ');
+function categoryName(c){
+ return c==='tv_monitor'?'TV monitor':c[0].toUpperCase()+c.slice(1).replaceAll('_',' ');
+}
+function labelNames(r){
+ const seen=new Map();
+ return r.categories.map(c=>{
+  const n=(seen.get(c)||0)+1;seen.set(c,n);
+  return categoryName(c)+(r.categories.indexOf(c)===r.categories.lastIndexOf(c)?'':' '+n);
+ });
+}
+function drawTags(ctx,tags){
+ const c=ctx.canvas,W=c.width,H=c.height,used=[];
+ const scale=Math.min(c.clientWidth/W,c.clientHeight/H)||1;
+ const size=Math.min(42,Math.max(17,Math.round(11/scale))),h=Math.round(size*1.4),pad=Math.ceil(size*.32);
+ ctx.font='600 '+size+'px "Segoe UI", sans-serif';ctx.textBaseline='middle';ctx.setLineDash([]);
+ // Place the labels on visible cuboid edges. Give matched boxes priority over scores.
+ tags.sort((a,b)=>Number(b.category)-Number(a.category));
+ for(const tag of tags){
+  const w=Math.ceil(ctx.measureText(tag.text).width)+pad*2;
+  let best=null;
+  for(const [ax,ay] of tag.points){
+   for(const above of [1,0]){
+    const x=Math.max(2,Math.min(W-w-2,ax-w*.25)),y=Math.max(2,Math.min(H-h-2,ay-h*above));
+    const overlap=used.some(q=>q.x<x+w+3&&x<q.x+q.w+3&&q.y<y+h+3&&y<q.y+h+3);
+    const loss=ay+(above?0:h/2)+2*Math.abs(y+h*above-ay)+(overlap?H*5:0);
+    if(!best||loss<best.loss)best={x,y,w,loss,ax,ay};
+   }
+  }
+  if(!best)continue;
+  const {x,y}=best;used.push(best);
+  ctx.fillStyle='#08141def';ctx.beginPath();ctx.roundRect(x,y,w,h,size*.23);ctx.fill();
+  ctx.fillStyle=['#fff','#5bffe0','#ffda71'][tag.style];
+  ctx.fillText(tag.text,x+pad,y+h*.48);
+ }
+ ctx.textBaseline='alphabetic';
+}
+function overlay(ctx,box,K,style,score,tags,label){
+ const project=([x,y,z])=>[K[0][0]*x/z+K[0][2],K[1][1]*y/z+K[1][2]];
+ const cut=(p,q)=>p.map((a,i)=>a+(.05-p[2])/(q[2]-p[2])*(q[i]-a));
+ ctx.beginPath();
+ for(const [u,v] of edges){
+  let p=box[u],q=box[v];if(p[2]<.05&&q[2]<.05)continue;
+  if(p[2]<.05)p=cut(p,q);if(q[2]<.05)q=cut(q,p);
+  ctx.moveTo(...project(p));ctx.lineTo(...project(q));
+ }
+ ctx.lineJoin='round';ctx.setLineDash(style===2?[12,7]:[]);
+ ctx.lineWidth=style===0?4.8:6;ctx.strokeStyle='#05121888';ctx.stroke();
+ ctx.lineWidth=style===0?2.4:3.6;ctx.strokeStyle=['#dbe8ffdf','#00ffd0','#ffce44'][style];ctx.stroke();
+ const category=!!label&&$('categories').checked;
+ const text=[category?label:'',score!=null&&$('scores').checked?score.toFixed(2):''].filter(Boolean).join('  ');
+ if(!text)return;
+ const points=[],W=ctx.canvas.width,H=ctx.canvas.height;
+ for(const [u,v] of edges){
+  let a=box[u],b=box[v];if(a[2]<.05&&b[2]<.05)continue;
+  if(a[2]<.05)a=cut(a,b);if(b[2]<.05)b=cut(b,a);
+  const [x,y]=project(a),[X,Y]=project(b);
+  let lo=0,hi=1;
+  for(const [s,d,lim] of [[x,X-x,W],[y,Y-y,H]]){
+   if(!d){if(s<0||s>lim)hi=-1;continue}
+   lo=Math.max(lo,Math.min(-s/d,(lim-s)/d));
+   hi=Math.min(hi,Math.max(-s/d,(lim-s)/d));
+  }
+  if(lo<=hi)for(const t of [lo,hi,(lo+hi)/2])points.push([x+t*(X-x),y+t*(Y-y)]);
+ }
+ tags.push({points,text,style,category});
+}
+function draw(){
+ if(current!==rows[index]||!img.complete||!img.naturalWidth)return;
+ const r=rows[index],ref=r.cam[1].K,t=thr(),key=criterion(),labels=labelNames(r);
+ for(const panel of panels){
+  const {node,canvas}=panel,i=panel.i,gt=i===5,cam=r.cam[cameraIndex[i]];
+  const ctx=canvas.getContext('2d');
+  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;ctx.drawImage(img,0,0);
+  const stat=node.querySelector('.stat'),tags=[],shown=new Set();
+  if(gt){
+   stat.textContent=r.gt.length+' 个标注';
+  }else{
+   const g=r.pred[i],K=$('proj').value==='apple'?ref:cam.K;
+   const hits=new Set(g[key]),[n,a,b]=counts(g,t);
+   stat.innerHTML=n+' 框　<strong>'+(key==='a'?a:b)+' / '+r.gt.length+' 匹配</strong>';
+   for(const kind of [0,1]){
+    if(!$(kind?'hit':'other').checked)continue;
+    for(let j=g.v.length-1;j>=0;j--){
+     if(g.s[j]<t||Number(hits.has(j))!==kind)continue;
+     const target=kind?g.matches[j]:null;
+     if(kind)shown.add(target);
+     overlay(ctx,g.v[j],K,kind,g.s[j],tags,kind?'GT · '+labels[target]:'');
+    }
+   }
+  }
+  if(gt||$('gt').checked)r.gt.forEach((box,j)=>overlay(ctx,box,ref,2,null,tags,shown.has(j)?'':labels[j]));
+  drawTags(ctx,tags);
+  const detail=node.querySelector('.info');detail.replaceChildren();
+  const text=gt?['ARKitScenes','场景标注','3D 参考框']:['f '+f1(cam.K[0][0])+' px','Pitch '+f1(cam.p)+'°','Roll '+f1(cam.r)+'°',depthType[i]||'RGB'];
+  text.forEach(v=>{const s=document.createElement('span');s.textContent=v;detail.append(s)});
+  node.style.setProperty('--c',colors[i]);canvas.setAttribute('aria-label',[names[i],...tags.filter(v=>v.category).map(v=>v.text),'点击放大'].join('，'));
+ }
+ const f=r.cam[1],g=r.cam[2];
+ $('frameInfo').textContent='场地 '+r.visit+'　/　'+r.video+'　/　'+r.t+' s　·　焦距差 '+f1(Math.abs(g.K[0][0]/f.K[0][0]-1)*100)+'%　·　俯仰角差 '+f1(Math.abs(f.p-g.p))+'°';
+}
+function setup(){
+ const grid=$('grid');grid.replaceChildren();grid.classList.toggle('duo',mode==='two');
+ panels=(mode==='two'?pair:[5,1,3,0,2,4]).map((i,j)=>{
+  const node=document.createElement('article');
+  node.innerHTML='<div class="panelhead"><span class="stat"></span></div><canvas class="canvas" tabindex="0"></canvas><div class="info"></div>';
+  const head=node.firstChild,canvas=node.querySelector('canvas'),panel={node,canvas,i};
+  if(mode==='two'){
+    const s=document.createElement('select');s.setAttribute('aria-label',j?'右侧配置':'左侧配置');
+    names.forEach((n,k)=>s.add(new Option(n,k)));s.value=i;s.onchange=()=>{pair[j]=panel.i=+s.value;draw()};head.prepend(s);
+  }else{
+    const b=document.createElement('b');b.textContent=names[i];head.prepend(b);
+  }
+  canvas.onclick=()=>document.fullscreenElement?document.exitFullscreen():canvas.requestFullscreen();
+  canvas.onkeydown=e=>{if(e.key==='Enter')canvas.click()};
+  grid.append(node);return panel;
+ });
+ draw();
+}
+function go(n){
+ index=(n+rows.length)%rows.length;const r=rows[index];$('pick').selectedIndex=index;
+ $('idx').textContent=(index+1)+' / '+rows.length;
+ $('bar').style.width=(index+1)+'%';location.hash=r.id;
+ const strip=$('strip'),active=strip.children[index];
+ strip.querySelector('.selected')?.classList.remove('selected');active.classList.add('selected');
+ strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-strip.clientWidth/2+active.clientWidth/2;
+ current=null;img.onload=()=>{if(r===rows[index]){current=r;draw()}};
+ img.src='data:image/jpeg;base64,'+r.img;
+}
+function change(m){
+ mode=m;
+ for(const id of ['all','two','report'])$(id).setAttribute('aria-pressed',id===mode);
+ $('viewer').hidden=$('browse').hidden=mode==='report';
+ $('stats').hidden=$('reportTitle').hidden=mode!=='report';
+ if(mode==='report')report();else setup();
+}
+function diff(r,l,h){
+ const j=criterion()==='a'?1:2;
+ return counts(r.pred[l])[j]-counts(r.pred[h])[j];
+}
+function nextDiff(){
+ for(let s=1;s<=rows.length;s++){
+  const r=rows[(index+s)%rows.length];
+  const different=mode==='two'&&!pair.includes(5)?diff(r,...pair)!==0:ids.some(i=>diff(r,0,i)!==0);
+  if(different){go(index+s);return}
+ }
+ $('tip').textContent='当前阈值下各帧匹配数均相同。';
+}
+function report(){
+ const v=metrics(),best=[1,2].map(j=>Math.max(...v.map(row=>row[j])));
+ const bar=(n,k,i)=>'<td>'+n+' / '+tot+'</td><td><span class="track"><i style="width:'+pct(n)+';background:'+colors[i]+'"></i></span><span class="rate '+(best[k]===n?'best':'')+'">'+pct(n)+'</span></td>';
+ $('table').innerHTML=v.map(([n,a,b],i)=>'<tr><td style="color:'+colors[i]+'">'+names[i]+'</td><td>'+n+'</td>'+bar(a,0,i)+bar(b,1,i)+'</tr>').join('');
+ const j=criterion()==='a'?1:2;
+ function delta(l,h){const d=v[l][j]-v[h][j];return (d>0?'+':'')+f1(d*100/tot)+' 个百分点'}
+ const stats=new Map(),key=criterion(),t=thr();
+ for(const r of rows){
+  for(const c of r.categories){
+   if(!stats.has(c))stats.set(c,{n:0,hits:ids.map(()=>0)});
+   stats.get(c).n++;
+  }
+  r.pred.forEach((g,i)=>{for(const k of g[key])if(g.s[k]>=t)stats.get(r.categories[g.matches[k]]).hits[i]++});
+ }
+ $('categoryNote').textContent='3D IoU > '+(j===1?'0.25':'0.50')+'，分数 ≥ '+t.toFixed(2)+'。按匹配的 GT 类别统计，反映定位效果，不衡量分类能力。';
+ $('byCategory').replaceChildren();
+ for(const [c,z] of [...stats].sort((a,b)=>b[1].n-a[1].n)){
+  const tr=$('byCategory').insertRow();
+  tr.insertCell().textContent=categoryName(c);tr.insertCell().textContent=z.n;
+  for(const n of z.hits)tr.insertCell().textContent=f1(100*n/z.n)+'% ('+n+')';
+ }
+ $('summary').textContent='分数 ≥ '+thr().toFixed(2)+'，3D IoU > '+(j===1?'0.25':'0.50')+' 时，加深度后的召回率变化为 ARKit '+delta(2,1)+'，GeoCalib '+delta(4,3)+'。两组加深度后的匹配数相差 '+Math.abs(v[2][j]-v[4][j])+' 个。';
+ $('examples').replaceChildren();
+ for(const [l,h,label] of [[2,1,'ARKit 加深度后匹配增加'],[4,3,'GeoCalib 加深度后匹配增加'],[1,2,'ARKit 加深度后匹配减少'],[3,4,'GeoCalib 加深度后匹配减少'],[1,3,'RGB 下 ARKit 匹配更多'],[3,1,'RGB 下 GeoCalib 匹配更多']]){
+   const list=rows.map((r,i)=>({i,d:diff(r,l,h)})).filter(v=>v.d>0).sort((a,b)=>b.d-a.d);
+   const btn=document.createElement('button');btn.textContent=label+'　'+list.length+' 帧';btn.disabled=!list.length;
+   btn.onclick=()=>{pair[0]=h;pair[1]=l;change('two');go(list[0].i);window.scrollTo(0,0)};
+   $('examples').append(btn);
+ }
+}
+$('csv').onclick=()=>{
+ const lines=['frame,visit,video,time_s,method,score_threshold,gt,predictions,tp25,tp50,focal_px,pitch_deg,roll_deg'];
+ for(const r of rows)ids.forEach(i=>{
+   const cam=r.cam[cameraIndex[i]];
+   lines.push([r.id,r.visit,r.video,r.t,names[i],thr(),r.gt.length,...counts(r.pred[i]),cam.K[0][0],cam.p,cam.r].join(','));
+ });
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));link.download='cutr_100_frames.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+rows.forEach((r,i)=>{
+ $('pick').add(new Option('#'+r.id+'　·　'+r.video,i));
+ const btn=document.createElement('button');btn.title='第 '+r.id+' 帧';btn.onclick=()=>go(i);
+ const thumb=new Image();thumb.loading='lazy';thumb.alt='';thumb.src='data:image/jpeg;base64,'+r.img;
+ const text=document.createElement('span');text.textContent=r.id;btn.append(thumb,text);$('strip').append(btn);
+});
+for(const id of ['all','two','report'])$(id).onclick=()=>change(id);
+for(const id of ['gt','hit','other','categories','scores','proj'])$(id).oninput=draw;
+window.addEventListener('resize',()=>{if(mode!=='report')draw()});
+document.addEventListener('fullscreenchange',draw);
+function refresh(){$('score').textContent=thr().toFixed(2);if(mode==='report')report();else draw()}
+$('thr').oninput=$('iou').oninput=refresh;
+$('reset').onclick=()=>{
+ $('thr').value=.5;$('iou').value='b';$('proj').value='apple';$('gt').checked=$('scores').checked=false;
+ $('categories').checked=$('hit').checked=$('other').checked=true;refresh();
+};
+$('prev').onclick=()=>go(index-1);$('next').onclick=()=>go(index+1);$('diff').onclick=nextDiff;
+$('pick').onchange=()=>go($('pick').selectedIndex);
+document.addEventListener('keydown',e=>{
+ if(mode==='report'||e.altKey||e.ctrlKey||e.metaKey||['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft')go(index-1);if(e.key==='ArrowRight')go(index+1);
+ if(e.key.toLowerCase()==='g'){$('gt').checked=!$('gt').checked;draw()}
+});
+change('all');go(index);
+</script>
+</html>

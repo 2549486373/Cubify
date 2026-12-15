@@ -1,0 +1,4 @@
+[submodule "ml-cubifyanything"]
+	path = ml-cubifyanything
+	url = https://github.com/apple/ml-cubifyanything.git
+	ignore = untracked

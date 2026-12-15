@@ -1,0 +1,64 @@
+﻿<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CuTR · 室内 3D 框对比</title>
+<style>
+*{box-sizing:border-box}body{margin:2.2vw;background:#101820;color:#f2f6fa;font:16px system-ui}h1{font-size:25px;margin:0}header,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}p,small,a{color:#bed1df}nav{margin:20px 0}button,select{background:#253846;color:white;padding:9px;border-radius:6px;border:1px solid #48616e}button,canvas{cursor:pointer}label{display:flex;gap:5px;align-items:center}main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}main.sun{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1400px}article{background:#1a2834;padding:12px;border-radius:10px}canvas{width:100%;display:block;margin-top:10px}b{font-size:16px}input{accent-color:#52d5c6}footer{margin-top:14px;font-size:14px;color:#bdcedc;overflow-wrap:anywhere}em{color:#71eddb;font-style:normal}article p{margin:4px 0}canvas:fullscreen{object-fit:contain}select{max-width:220px}@media(max-width:860px){main,main.sun{grid-template-columns:1fr}}
+</style>
+<header><h1></h1><a id="url" target="_blank" rel="noopener">照片来源 ↗</a></header>
+<p id="hint"></p>
+<nav><button id="prev">← 上一张</button><select id="pick"></select><button id="next">下一张 →</button>
+<label>置信度 <input id="thr" type="range" min="0" max="1" value=".50" step=".01"><em id="score"></em></label>
+<label><input id="show" type="checkbox" checked>预测框</label><label id="gtlabel"><input id="ref" type="checkbox">真实框</label><label><input id="numbers" type="checkbox">分数</label></nav>
+<main></main><footer><div id="foot"></div><p id="author"></p><a id="license">许可 ↗</a></footer>
+<script>
+const rows=RECORDS_HERE;
+const sun=!!rows[0].gt,labels=['A · RGB + GeoCalib','B · RGB + GeoCalib + Large 深度','C · RGB + Large 深度（水平）'];
+if(rows[0].noExif){
+    labels.splice(0,labels.length,'方案 A · GeoCalib','原方案');
+    document.querySelector('main').className='sun';
+}
+else if(rows[0].focals)labels.splice(0,labels.length,'设备标定焦距','GeoCalib 估计焦距','默认等效 26 mm');
+else if(sun){labels.push('D · RGB + GeoCalib + Kinect 深度');document.querySelector('main').className='sun'}
+if(!rows[0].B){
+    labels.splice(0,labels.length,'RGB + GeoCalib · 仅校正相机倾角');
+    const main=document.querySelector('main');
+    main.style.gridTemplateColumns='1fr';
+    main.style.maxWidth='min(1024px, 100%)';
+}
+const el=id=>document.getElementById(id),pick=el('pick'),t=el('thr'),img=new Image();
+document.querySelector('h1').textContent=sun?'SUN RGB-D · 20 组标定样例':'Wikimedia Commons · 100 张室内照片';
+el('hint').textContent='青色为预测框。'+(sun?'黄色虚线为数据集 3D 标注。各组共用设备内参。':'各组共用相同内参，星号表示缺少等效焦距时使用 26 mm。')+'点击图片可放大，方向键切换画面。';
+if(rows[0].focals){
+    document.querySelector('h1').textContent='SUN RGB-D · 焦距对 3D 框的影响';
+    el('hint').textContent='仅用 RGB，固定 GeoCalib 倾角。三组 3D 框统一用设备内参投影，便于比较实际位置。青色为预测，黄色虚线为标注。点击放大，方向键切换。';
+}
+if(rows[0].noExif){
+    document.querySelector('h1').textContent='CuTR RGB · 100 张室内照片';
+    el('hint').textContent='左侧用 GeoCalib 估计焦距，右侧用 EXIF 或默认值。两组都用 GeoCalib 估计倾角，各自按输入内参投影。焦距为 35 mm 等效值。点击放大，方向键切换。';
+}
+if(!sun)el('gtlabel').style.display='none';
+rows.forEach((r,i)=>pick.add(new Option(r.name.slice(0,3)+' · '+r.origin.slice(0,24),i)));
+const cards=labels.map(name=>{let a=document.createElement('article');a.innerHTML='<b>'+name+'</b><p></p><canvas></canvas>';document.querySelector('main').append(a);a.lastChild.onclick=()=>document.fullscreenElement?document.exitFullscreen():a.lastChild.requestFullscreen();return a});
+const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function draw(){let r=rows[pick.selectedIndex],K=r.K;el('score').textContent=(+t.value).toFixed(2);
+cards.forEach((card,i)=>{let c=card.lastChild;c.width=img.width;c.height=img.height;let ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+if(r.noExif){
+    K=r['AB'[i]].K;
+    card.firstChild.textContent=labels[i]+' · '+r['AB'[i]].caption;
+}
+function group(g,gt){let count=0;ctx.strokeStyle=gt?'#ffdc59':'#00f6e6';ctx.lineWidth=gt?3:2.5;ctx.setLineDash(gt?[9,6]:[]);
+g.v.forEach((box,j)=>{if(!gt&&g.s[j]<+t.value)return;count++;if(!gt&&!el('show').checked)return;
+const uv=p=>[K[0][0]*p[0]/p[2]+K[0][2],K[1][1]*p[1]/p[2]+K[1][2]];
+ctx.beginPath();for(let [a,b] of edges){let p=box[a],q=box[b];if(p[2]<.05&&q[2]<.05)continue;
+const clip=(x,y)=>x.map((v,k)=>v+(.05-x[2])/(y[2]-x[2])*(y[k]-v));
+if(p[2]<.05)p=clip(p,q);if(q[2]<.05)q=clip(q,p);ctx.moveTo(...uv(p));ctx.lineTo(...uv(q))}ctx.stroke();
+if(!gt&&el('numbers').checked){let [x,y]=uv(box[0]);x=Math.max(0,Math.min(c.width-56,x));y=Math.max(23,Math.min(c.height,y));ctx.fillStyle='#003a40';ctx.fillRect(x,y-23,55,23);ctx.fillStyle='white';ctx.font='19px sans-serif';ctx.fillText(g.s[j].toFixed(2),x+5,y-4)}
+});return count}
+if(r.focals)card.firstChild.textContent=labels[i]+' · '+r.focals[i].toFixed(1)+' px';
+let n=group(r['ABCD'[i]],false);if(sun&&el('ref').checked)group(r.gt,true);
+card.children[1].textContent='预测 '+n+' 个'+(sun?' · 标注 '+r.gt.v.length+' 个':'')})}
+function load(){let r=rows[pick.selectedIndex];el('url').href=r.url;el('foot').textContent=r.name+'  ·  '+r.focal+'  ·  GeoCalib pitch '+r.pitch+'°   roll '+r.roll+'°';el('author').textContent=r.origin+'  ·  '+r.credit;el('license').hidden=!r.license;if(r.license)el('license').href=r.license;img.onload=draw;img.src='data:image/jpeg;base64,'+r.img}
+function step(n){pick.selectedIndex=(pick.selectedIndex+n+rows.length)%rows.length;load()}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);pick.onchange=load;
+for(let id of ['thr','ref','show','numbers'])el(id).oninput=draw;
+document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};load();
+</script></html>

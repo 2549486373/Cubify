@@ -1,0 +1,89 @@
+﻿<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARKitScenes · CuTR 相机标定对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px clamp(12px,2vw,40px);background:#0e1721;color:#eef5fa;font:15px/1.5 system-ui;max-width:1680px}
+h1{font-size:clamp(22px,2vw,32px);margin:0}header,nav,.row,aside{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.row{justify-content:space-between}small,footer{color:#a9c1d4;font-size:14px}header small{letter-spacing:1px}b,a,output{color:#65e7d7}nav{margin:14px 0 9px}button,select{border:1px solid #40546b;border-radius:6px;background:#192b3a;color:white;font:inherit;padding:6px 10px;cursor:pointer;max-width:100%}button:hover{border-color:#65e7d7}label{display:inline-flex;align-items:center;gap:5px}input{accent-color:#65e7d7;cursor:pointer}aside{color:#c2d5e4;gap:16px;margin:10px 0}main{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{padding:12px;background:#172534;border:1px solid #293c50;border-radius:10px;min-width:0}canvas{display:block;width:100%;height:min(55vh,48vw);object-fit:contain;background:#09131b;cursor:zoom-in;border-radius:5px}canvas:fullscreen{height:100vh;cursor:zoom-out}article p{margin:7px 0;font-variant-numeric:tabular-nums;color:#ccdae8}article select{font-weight:600}footer{margin-top:12px}summary{cursor:pointer;margin-top:10px}table{border-collapse:collapse;width:min(800px,100%)}td,th{border-bottom:1px solid #2d4456;padding:7px;text-align:right}td:first-child,th:first-child{text-align:left}#frame{max-width:228px}.sun{color:#ffcf60}.gray{color:#b8c8db}@media(max-width:800px){main{grid-template-columns:1fr}canvas{height:60vh}body{padding:10px}}
+</style>
+<header><div><small>APPLE　/　ARKITSCENES　·　VALIDATION</small><h1>同一张 RGB，换一组相机参数</h1></div><div id="summary"></div></header>
+<nav><button id="prev" aria-label="上一张">←</button><select id="frame" aria-label="画面"></select><button id="next" aria-label="下一张">→</button>
+<button id="tilt">倾角差最大</button><button id="aWin">苹果匹配更多</button><button id="gWin">GeoCalib 匹配更多</button>
+<label>分数 ≥ <output id="score">0.50</output><input type="range" min="0" max="1" value=".50" step=".01" id="thr"></label>
+<label>3D IoU &gt;<select id="iou"><option value="50">0.50</option><option value="25">0.25</option></select></label></nav>
+<aside><label><input id="ref" checked type="checkbox"><span class="sun">标注虚线</span></label>
+<label><input id="show" checked type="checkbox"><b>匹配框</b></label><label><input id="other" checked type="checkbox"><span class="gray">其他预测框</span></label>
+<label><input id="numbers" type="checkbox">分数</label>
+<label>投影<select id="projection"><option value="same">统一用苹果内参</option><option value="own">预测用各自的内参</option></select></label></aside>
+<main><article><div class="row"><select id="left" aria-label="左侧参数"></select><b></b></div><p></p><canvas></canvas></article>
+<article><div class="row"><select id="right" aria-label="右侧参数"></select><b></b></div><p></p><canvas></canvas></article></main>
+<footer><div id="caption"></div>
+点击图片可放大，方向键切换。黄色虚线始终按苹果内参投影。浅灰框中可能有数据集未标注的物体。
+<details><summary>查看四组统计与评估方法</summary><table><thead><tr><th>内参与倾角</th><th>预测框</th><th>匹配数</th><th>召回率</th></tr></thead><tbody></tbody></table>
+<p>表格会跟随分数和 3D IoU 阈值更新。每帧最多 100 个候选，按分数从高到低对 3D 框做一对一匹配，不使用类别。25 个场地，每个 4 帧。标注取自场景级 3D 框，中心深度在 0.4 至 6 米之间，投影落在画面中央 98% 宽高范围内。未逐帧验证遮挡，重复出现的物体按帧计数。</p>
+<p>两组输入同一张转正后的 RGB，长边 1024，使用 CuTR RGB，不输入深度。苹果组使用逐帧内参和相机轨迹插值得到的重力方向。GeoCalib 组从单张 RGB 估计焦距与重力方向，主点取图像中心。四组共用苹果轨迹转换后的标注。</p></details>
+<a href="https://github.com/apple/ARKitScenes">Apple ARKitScenes</a> · <a href="https://github.com/apple/ml-cubifyanything">CuTR</a> · <a href="https://github.com/cvg/GeoCalib">GeoCalib</a></footer>
+<script>
+const rows=DATA_HERE;
+const $=id=>document.getElementById(id), img=new Image(),frames=$('frame'),sides=[$('left'),$('right')],cards=[...document.querySelectorAll('article')];
+const names={AA:'苹果内参 + ARKit 倾角', GG:'GeoCalib 内参 + 倾角', AG:'苹果内参 + GeoCalib 倾角',GA:'GeoCalib 内参 + ARKit 倾角'};
+const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+const sum=(f)=>rows.reduce((s,r)=>s+f(r),0),nGT=sum(r=>r.gt.length),num=x=>x.toFixed(1),tag=x=>x[0]==='A'?'arkit':'geo';
+function hits(g){return g['tp'+$('iou').value].filter(i=>g.scores[i]>=+$('thr').value)}
+function count(g){return g.scores.filter(s=>s>=+$('thr').value).length}
+function update(){
+ let table='',metrics={};
+ for(const [k,v] of Object.entries(names)){
+   const h=sum(r=>hits(r[k]).length),pct=(100*h/nGT).toFixed(1)+'%';
+   metrics[k]=pct;table+='<tr><td>'+v+'</td><td>'+sum(r=>count(r[k]))+'</td><td>'+h+' / '+nGT+'</td><td>'+pct+'</td></tr>';
+ }
+ document.querySelector('tbody').innerHTML=table;
+ $('score').textContent=(+$('thr').value).toFixed(2);
+ $('summary').innerHTML='全组召回率　ARKit <b>'+metrics.AA+'</b>　GeoCalib <b>'+metrics.GG+'</b>';
+}
+function draw(){
+ if(!img.complete||!img.naturalWidth)return;
+ const r=rows[frames.selectedIndex];
+ cards.forEach((card,index)=>{
+   const key=sides[index].value,g=r[key],cam=r[tag(key)],tilt=r[tag(key[1])],good=new Set(hits(g));
+   const c=card.querySelector('canvas'),ctx=c.getContext('2d');
+   c.width=img.width;c.height=img.height;ctx.drawImage(img,0,0);
+   card.querySelector('b').textContent='匹配 '+good.size+' / '+r.gt.length+'　预测 '+count(g);
+   card.querySelector('p').textContent='焦距 '+num(cam.K[0][0])+' px　俯仰 '+num(tilt.pitch)+'°　横滚 '+num(tilt.roll)+'°';
+   function box(v,isGT,hit,score){
+      const K=(isGT||$('projection').value==='same'?r.arkit:cam).K;
+      const uv=a=>[K[0][0]*a[0]/a[2]+K[0][2],K[1][1]*a[1]/a[2]+K[1][2]];
+      const clip=(a,b)=>a.map((z,j)=>z+(.05-a[2])/(b[2]-a[2])*(b[j]-z));
+      ctx.beginPath();
+      for(const [i,j] of edges){
+        let a=v[i],b=v[j];if(a[2]<.05&&b[2]<.05)continue;
+        if(a[2]<.05)a=clip(a,b);if(b[2]<.05)b=clip(b,a);
+        ctx.moveTo(...uv(a));ctx.lineTo(...uv(b));
+      }
+      ctx.setLineDash(isGT?[10,7]:[]);ctx.strokeStyle='#04172677';ctx.lineWidth=isGT||hit?5:3.5;ctx.stroke();
+      ctx.strokeStyle=isGT?'#ffcf46':hit?'#00ffde':'#dce9ffcc';ctx.lineWidth=isGT||hit?3:2;ctx.stroke();
+      if(!isGT&&$('numbers').checked&&v[0][2]>.05){
+        const [x,y]=uv(v[0]);ctx.fillStyle='#102030';ctx.fillRect(x,y-23,52,23);ctx.font='18px system-ui';ctx.fillStyle='white';ctx.fillText(score.toFixed(2),x+4,y-5)
+      }
+   }
+   for(const matched of [false,true])if($(matched?'show':'other').checked)
+     g.v.forEach((v,i)=>{if(g.scores[i]>=+$('thr').value&&good.has(i)===matched)box(v,false,matched,g.scores[i])});
+   if($('ref').checked)r.gt.forEach(v=>box(v,true));
+ });
+ $('caption').textContent=r.name+'　·　场地 '+r.visit+'　·　重力方向差 '+r.angle.toFixed(2)+'°　·　焦距相对差 '+num(100*Math.abs(r.geo.K[0][0]/r.arkit.K[0][0]-1))+'%';
+}
+function load(i){frames.selectedIndex=(i+rows.length)%rows.length;const r=rows[frames.selectedIndex];location.hash=r.name.slice(0,3);img.src='data:image/jpeg;base64,'+r.img}
+function jump(sign){
+ const diff=r=>sign*(hits(r.AA).length-hits(r.GG).length);
+ const opts=rows.map((r,i)=>diff(r)>0?i:-1).filter(i=>i>=0);
+ if(!opts.length){$('caption').textContent='当前阈值下无符合条件的画面';return}
+ sides[0].value='AA';sides[1].value='GG';load(opts.find(i=>i>frames.selectedIndex)??opts[0]);
+}
+rows.forEach((r,i)=>frames.add(new Option(r.name.slice(0,3)+' · '+r.name.split('_')[1],i)));
+sides.forEach((s,i)=>{Object.entries(names).forEach(([k,v])=>s.add(new Option(v,k)));s.selectedIndex=i;s.onchange=draw});
+cards.forEach(a=>{let c=a.querySelector('canvas');c.onclick=()=>document.fullscreenElement?document.exitFullscreen():c.requestFullscreen()});
+frames.onchange=()=>load(frames.selectedIndex);$('prev').onclick=()=>load(frames.selectedIndex-1);$('next').onclick=()=>load(frames.selectedIndex+1);
+$('aWin').onclick=()=>jump(1);$('gWin').onclick=()=>jump(-1);$('tilt').onclick=()=>load(rows.findIndex(r=>r.angle===Math.max(...rows.map(x=>x.angle))));
+for(const id of ['ref','show','other','numbers','projection'])$(id).oninput=draw;
+for(const id of ['thr','iou'])$(id).oninput=()=>{update();draw()};
+document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()};
+img.onload=draw;update();load(Number(location.hash.slice(1))||0);
+</script></html>

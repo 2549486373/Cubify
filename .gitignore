@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.env
+.env.*
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+/repro/.deps/
+/models/
+/data/ca1m/val/
+/runs/*
+!/runs/final_comparison.html
